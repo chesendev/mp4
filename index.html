@@ -99,10 +99,10 @@ form button{width:auto;padding:0 20px;background:var(--ink);color:#fff}
   const $ = id => document.getElementById(id);
   // The setup link carries the service address and key after "#", which browsers never send to GitHub.
   // It stays in the address on purpose: "Add to Home Screen" keeps it, while Safari's storage is not shared with that app.
-  const setup = new URLSearchParams(location.hash.slice(1));
+  const setup = new URLSearchParams(location.hash.slice(1).replace(/\+/g, '%2B')); // the key may contain a plus sign
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const service = local ? location.origin : (setup.get('s') || '').replace(/\/+$/, '');
-  const key = setup.get('k') || '';
+  const key = (setup.get('k') || '').trim();
   const intro = $('status').textContent;
   let run = 0, file = null, abort = null;
 
