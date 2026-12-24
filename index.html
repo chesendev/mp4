@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Video ve fotoğraf indirici</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6c445">
+<meta name="theme-color" content="#2456ff">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,43 +13,48 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://mp4-al7y.onrender.com" crossorigin>
+<link rel="preload" href="fonts/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="min-h-dvh bg-sun font-sans text-lg text-ink">
-<main class="mx-auto flex max-w-xl flex-col gap-6 px-5 pt-[max(3rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-  <h1 class="text-4xl leading-none font-extrabold tracking-tight text-balance sm:text-5xl">Video ve fotoğraf indir</h1>
+<body class="min-h-dvh overflow-x-clip bg-sky font-sans text-lg text-ink">
+<main id="main" data-state="idle" class="mx-auto max-w-[460px] px-4 pt-[max(1.75rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+  <h1 class="mb-5 px-2 text-[40px] leading-[.98] font-extrabold tracking-tight text-balance text-white">Linki yapıştır, galerine al</h1>
 
-  <form id="form" class="grid gap-3 sm:grid-cols-[1fr_auto]">
-    <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paylaşım linki"
-      placeholder="Linki yapıştır" class="min-h-14 w-full min-w-0 rounded-2xl border-2 border-ink bg-paper px-4 placeholder:text-ink/65">
-    <button id="fetch" class="min-h-14 rounded-2xl bg-ink px-7 font-bold text-white active:scale-98 disabled:opacity-60">Bul</button>
-  </form>
-
-  <p id="status" role="status" class="font-semibold">YouTube, TikTok, Facebook veya Instagram linki yapıştır. Video da olur, fotoğraf da.</p>
-
-  <section id="loading" hidden aria-hidden="true" class="overflow-hidden rounded-3xl bg-paper motion-safe:animate-pulse">
-    <div class="grid aspect-video place-items-center bg-ink/15">
-      <div class="size-14 rounded-full border-[6px] border-ink/20 border-t-brick motion-safe:animate-spin"></div>
-    </div>
-    <div class="grid gap-3 p-5"><div class="h-6 w-4/5 rounded bg-ink/15"></div><div class="h-5 w-2/5 rounded bg-ink/15"></div></div>
-  </section>
-
-  <article id="card" hidden class="overflow-hidden rounded-3xl bg-paper">
-    <div id="photos" hidden class="grid grid-cols-2 gap-1 bg-ink"></div>
-    <div id="cover" class="relative grid min-h-40 place-items-center bg-ink">
-      <img id="thumb" alt="" class="max-h-96 w-full object-contain">
-      <span id="time" class="absolute right-3 bottom-3 rounded-lg bg-ink/85 px-2 py-0.5 text-base font-semibold text-white"></span>
-    </div>
-    <div class="grid gap-5 p-5">
-      <div>
-        <h2 id="title" class="line-clamp-3 text-xl leading-snug font-bold break-words"></h2>
-        <p id="author" class="mt-1 text-base break-words text-ink/75"></p>
+  <div class="camera">
+    <div class="flex items-center gap-7 px-7 pt-7 pb-6">
+      <div class="lens" aria-hidden="true"><div class="iris"></div><div class="lid"></div></div>
+      <div class="grid min-w-0 flex-1 gap-3">
+        <div class="flash" aria-hidden="true"></div>
+        <p id="status" role="status" class="flex min-h-[104px] items-center text-[17px] leading-snug font-semibold">YouTube, TikTok, Instagram ya da Facebook linkini kopyala, sarı düğmeye bas.</p>
       </div>
-      <div id="options" class="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3"></div>
-      <div id="bar" hidden class="h-3 overflow-hidden rounded-full bg-ink/15"><div id="fill" class="h-full w-0 bg-brick"></div></div>
-      <button id="save" type="button" hidden class="min-h-16 rounded-2xl bg-brick px-5 text-xl font-bold text-white active:scale-98">Telefona kaydet</button>
     </div>
-  </article>
+    <div id="stripes" class="stripes" aria-hidden="true"><div></div></div>
+    <form id="form" class="grid gap-3 px-5 pt-5 pb-7">
+      <button id="fetch" class="key w-full">Linki yapıştır</button>
+      <input id="url" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paylaşım linki"
+        placeholder="ya da linki buraya yaz" class="min-h-12 w-full min-w-0 rounded-2xl border-2 border-shade bg-white px-4 text-center text-base font-medium placeholder:text-ink/65">
+    </form>
+    <div class="slot" aria-hidden="true"></div>
+  </div>
+
+  <div id="card" hidden>
+    <div class="tray">
+      <article class="print">
+        <div id="photos" hidden class="grid grid-cols-2 gap-1.5"></div>
+        <div id="cover" class="relative grid min-h-40 place-items-center overflow-hidden bg-ink">
+          <img id="thumb" alt="" class="max-h-80 w-full object-contain">
+          <span id="time" class="absolute right-2 bottom-2 rounded-lg bg-ink/85 px-2 text-base font-semibold text-white"></span>
+          <div class="veil"></div>
+        </div>
+        <h2 id="title" class="mt-4 line-clamp-2 text-xl leading-tight font-bold break-words"></h2>
+        <p id="author" class="mt-1 text-base break-words text-ink/75"></p>
+      </article>
+    </div>
+    <div id="actions" class="mt-4 grid gap-5">
+      <button id="save" type="button" hidden class="key w-full">Telefona kaydet</button>
+      <div id="options" class="flex flex-wrap justify-center gap-2.5"></div>
+    </div>
+  </div>
 </main>
 
 <script>
@@ -58,7 +63,14 @@
   const say = text => $('status').textContent = text;
   const service = ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mp4-al7y.onrender.com';
   const wait = ms => new Promise(done => setTimeout(done, ms));
-  let current = '', files = [], round = 0;
+  let current = '', files = [], round = 0, searching = false;
+  const mood = state => {
+    $('main').dataset.state = state;
+    $('fetch').textContent = state === 'ready' ? 'Yeni link yapıştır' : 'Linki yapıştır';
+  };
+  const fail = error => { mood('error'); say(error.message); };
+  // null: boşta, 'wait': süre belirsiz, 0-1: ilerleme
+  const stripes = part => { $('stripes').classList.toggle('wait', part === 'wait'); $('stripes').style.setProperty('--p', typeof part === 'number' ? part : 1); };
 
   // Ücretsiz sunucu kullanılmayınca uyur, uyanması bir dakika sürebilir. Sayfa açılır açılmaz uyandırılır.
   async function wake() {
@@ -90,7 +102,7 @@
   }
 
   const clock = s => [s / 3600, s / 60 % 60, s % 60].map(Math.floor).map(n => String(n).padStart(2, '0')).join(':').replace(/^00:/, '');
-  const lock = on => document.querySelectorAll('#fetch, #options button').forEach(b => b.disabled = on);
+  const lock = on => document.querySelectorAll('#options button').forEach(b => b.disabled = on);
 
   async function photo(index) {
     const res = await post('/api/photo', { url: current, index });
@@ -103,7 +115,7 @@
 
   function save(list) {
     if (phone(list)) {
-      navigator.share({ files: list }).catch(error => { if (error.name !== 'AbortError') say('Menü açılamadı. Düğmeye bir kez daha bas.'); });
+      navigator.share({ files: list }).catch(error => { if (error.name !== 'AbortError') say('Menü açılamadı. Düğmeye bir kez daha bas.'); }).then(() => mood('ready'));
       return;
     }
     list.forEach((f, i) => setTimeout(() => {
@@ -111,44 +123,51 @@
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     }, i * 300));
-    say(list.length > 1 ? `${list.length} fotoğraf indirilenlere kaydedildi.` : 'İndirilenlere kaydedildi.');
+    say(list.length > 1 ? `${list.length} fotoğraf indirilenlerde.` : 'İndirilenlere kaydedildi.');
   }
 
   function offer(list, label, hint) {
     files = list;
     $('save').textContent = label;
     $('save').hidden = false;
+    mood('ready');
     say(hint);
+    $('save').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
+  const hint = kind => !phone([new File([''], 'a.mp4', { type: 'video/mp4' })]) ? 'Hazır! Aşağıdaki sarı düğmeye bas.'
+    : `Hazır! Aşağıdaki sarı düğmeye, sonra "${{ MP4: 'Videoyu Kaydet', MP3: 'Dosyalara Kaydet', JPG: 'Görüntüyü Kaydet' }[kind]}"e bas.`;
 
   async function album(count) {
     const mine = round, list = new Array(count);
+    stripes('wait');
     say(`${count} fotoğraf alınıyor.`);
     await Promise.all([...list.keys()].map(async i => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'aspect-square bg-ink/80 only:col-span-2 only:aspect-auto only:min-h-60';
+      button.className = 'relative aspect-square overflow-hidden bg-ink only:col-span-2 only:aspect-auto only:min-h-60';
       button.ariaLabel = `${i + 1}. fotoğrafı kaydet`;
       $('photos').append(button);
       const f = await photo(i).catch(() => null);
       if (!f || mine !== round) return button.remove();
       list[i] = f;
-      button.append(Object.assign(new Image(), { src: URL.createObjectURL(f), alt: '', className: 'size-full object-cover' }));
+      button.append(Object.assign(new Image(), { src: URL.createObjectURL(f), alt: '', className: 'size-full object-cover' }), Object.assign(document.createElement('span'), { className: 'veil' }));
       button.onclick = () => save([f]);
     }));
     if (mine !== round) return;
+    stripes(null);
     const ready = list.filter(Boolean);
-    if (!ready.length) return say('Fotoğraflar alınamadı. Tekrar dene.');
+    if (!ready.length) return fail(new Error('Fotoğraflar alınamadı. Tekrar dene.'));
     offer(ready, ready.length > 1 ? `${ready.length} fotoğrafı kaydet` : 'Fotoğrafı kaydet',
-      ready.length > 1 ? 'Hepsini düğmeyle, tek birini üstüne dokunarak kaydet.' : 'Düğmeye basıp kaydet.');
+      ready.length > 1 ? 'Hazır! Hepsi için sarı düğmeye, biri için üstüne bas.' : hint('JPG'));
   }
 
   async function cover() {
+    const mine = round;
     lock(true);
     try {
       const f = await photo(-1);
-      phone([f]) ? offer([f], 'Fotoğrafı kaydet', 'Hazır. Düğmeye bas, menüden "Görüntüyü Kaydet"i seç.') : save([f]);
-    } catch (error) { say(error.message); }
+      if (mine === round) offer([f], 'Kapağı kaydet', hint('JPG'));
+    } catch (error) { if (mine === round) fail(error); }
     lock(false);
   }
 
@@ -165,76 +184,105 @@
     $('options').replaceChildren(...info.options.map(option => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'min-h-16 rounded-2xl bg-ink px-4 font-bold text-white active:scale-98 disabled:opacity-60';
+      button.className = 'chip';
       button.textContent = `${option.label} ${option.kind}`;
       button.onclick = () => option.id === 'cover' ? cover() : download(option);
       return button;
     }));
-    $('save').hidden = $('bar').hidden = true;
+    $('save').hidden = true;
     $('card').hidden = false;
+    $('main').classList.remove('pop');
+    void $('main').offsetWidth; // flaş her seferinde yeniden patlasın
+    $('main').classList.add('pop');
+  }
+
+  async function search(url) {
+    const mine = ++round;
+    searching = true;
+    $('url').blur();
+    $('card').hidden = true;
+    $('fetch').disabled = true;
+    mood('busy');
+    stripes('wait');
+    say('Aranıyor…');
+    let slow = setTimeout(() => say('Sunucu uyanıyor. Bir dakika sürebilir, ekranı açık tut.'), 4000);
+    let info;
+    try {
+      await awake;
+      clearTimeout(slow);
+      slow = setTimeout(() => say('Biraz uzun sürdü, hâlâ arıyorum…'), 8000);
+      info = await (await post('/api/info', { url })).json();
+      current = url;
+    } catch (error) { fail(error); }
+    clearTimeout(slow);
+    stripes(null);
+    searching = $('fetch').disabled = false;
+    if (!info || mine !== round) return;
+    draw(info);
+    const first = info.options[0];
+    if (info.photos) album(info.photos);
+    // YouTube aylık hakkı harcar, bu yüzden kalite seçilmeden istenmez. Diğerleri hemen hazırlanır.
+    else if (info.options.some(o => o.id === 'cover')) { mood('ready'); say('Bulundu! Aşağıdan birini seç.'); }
+    else download(first);
   }
 
   $('form').onsubmit = async event => {
     event.preventDefault();
-    const url = $('url').value.match(/https?:\/\/[^\s<>"]+/)?.[0];
-    if (!url) return say('Kutuya geçerli bir link yapıştır.');
-    if ($('fetch').disabled) return;
-    $('url').blur();
-    $('card').hidden = true;
-    $('loading').hidden = false;
-    lock(true);
-    say('Aranıyor.');
-    const slow = setTimeout(() => say('Sunucu uyanıyor. İlk seferde bir dakika sürebilir, bu ekranı açık tut.'), 5000);
-    round++;
-    try {
-      await awake;
-      const info = await (await post('/api/info', { url })).json();
-      clearTimeout(slow);
-      current = url;
-      draw(info);
-      say('Birini seç.');
-      if (info.photos) album(info.photos);
-    } catch (error) { say(error.message); }
-    clearTimeout(slow);
-    $('loading').hidden = true;
-    lock(false);
+    if (searching) return;
+    const find = text => text?.match(/https?:\/\/[^\s<>"]+/)?.[0];
+    const typed = $('url').value.trim();
+    if (typed && find(typed) !== current) {
+      if (find(typed)) return search(find(typed));
+      return fail(new Error('Bu bir link değil. Videoda Paylaş, sonra Bağlantıyı Kopyala\'ya bas.'));
+    }
+    let copied;
+    try { copied = await navigator.clipboard.readText(); }
+    catch {
+      mood('idle');
+      $('url').value = '';
+      $('url').focus();
+      return say('Alttaki kutuya basılı tut, Yapıştır\'ı seç.');
+    }
+    if (!find(copied)) return fail(new Error('Kopyalanmış link yok. Videoda Paylaş, sonra Bağlantıyı Kopyala\'ya bas.'));
+    $('url').value = find(copied);
+    search(find(copied));
   };
 
   async function download(option) {
+    const mine = round, stale = () => mine !== round;
     lock(true);
     $('save').hidden = true;
-    $('bar').hidden = false;
-    $('fill').className = 'h-full w-full bg-brick motion-safe:animate-pulse';
-    $('fill').style.width = '';
-    say(`${option.kind} hazırlanıyor. Uzun videolarda birkaç dakika sürebilir.`);
+    mood('busy');
+    stripes('wait');
+    say(option.kind === 'MP3' ? 'Ses hazırlanıyor…' : 'Video hazırlanıyor… Uzunsa birkaç dakika sürebilir.');
     try {
       let parts, name, type;
       for (let tries = 1; ; tries++) {
         const res = await post('/api/download', { url: current, quality: option.id });
+        if (stale()) return res.body.cancel();
         const size = +res.headers.get('X-Size');
         name = decodeURIComponent(res.headers.get('Content-Disposition')?.match(/filename\*=UTF-8''(.+)$/)?.[1] || 'video.mp4');
         type = res.headers.get('Content-Type');
         parts = [];
         let got = 0;
-        $('fill').className = 'h-full bg-brick';
         try {
           for (const reader = res.body.getReader(); ;) {
             const { done, value } = await reader.read();
+            if (stale()) return reader.cancel();
             if (done) break;
             parts.push(value);
             got += value.length;
-            if (size) { $('fill').style.width = `${100 * got / size}%`; say(`İndiriliyor: %${Math.floor(100 * got / size)}`); }
+            if (size) { stripes(got / size); say(`Geliyor: %${Math.floor(100 * got / size)}`); }
           }
           if (!size || got === size) break;
         } catch {}
         if (tries >= 3) throw new Error('Bağlantı koptu. Tekrar dene.');
         say('Bağlantı koptu, yeniden deneniyor.');
       }
-      const f = new File(parts, name, { type });
-      phone([f]) ? offer([f], 'Telefona kaydet', `Hazır. Düğmeye bas, menüden "${option.kind === 'MP4' ? 'Videoyu Kaydet' : 'Dosyalara Kaydet'}"i seç.`) : save([f]);
-    } catch (error) { say(error.message); }
-    $('bar').hidden = true;
-    lock(false);
+      stripes(null);
+      offer([new File(parts, name, { type })], option.kind === 'MP3' ? 'Sesi kaydet' : 'Galeriye kaydet', hint(option.kind));
+    } catch (error) { if (!stale()) { stripes(null); fail(error); } }
+    if (!stale()) lock(false);
   }
 
   $('save').onclick = () => save(files);

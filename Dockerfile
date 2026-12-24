@@ -8,6 +8,7 @@ WORKDIR /app
 COPY server/requirements.txt server/
 RUN pip install --no-cache-dir -r server/requirements.txt
 COPY index.html style.css ./
+COPY fonts fonts
 COPY server/app.py server/
 RUN useradd --create-home app
 USER app

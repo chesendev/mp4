@@ -22,6 +22,7 @@ import yt_dlp
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from gallery_dl import config as gallery_config
 from gallery_dl import extractor as gallery
 from pydantic import BaseModel, Field
 
@@ -50,6 +51,7 @@ pool = ThreadPoolExecutor(max_workers=2 if LIGHT else 4)
 posts = {}
 posts_lock = threading.Lock()
 gallery_lock = threading.Lock()
+gallery_config.set(("extractor",), "timeout", 8)
 spent = {"day": "", "credits": 0}
 
 
@@ -200,7 +202,8 @@ def base_options():
         "noplaylist": True, "playlist_items": "1",
         "allowed_extractors": EXTRACTORS,
         "js_runtimes": {"deno": {}, "node": {}},
-        "socket_timeout": 20, "retries": 3, "concurrent_fragment_downloads": 6,
+        "socket_timeout": 8, "retries": 4, "extractor_retries": 3,  # takılan bağlantı beklenmez, yenilenir
+        "concurrent_fragment_downloads": 6,
     }
 
 
@@ -591,6 +594,13 @@ def page():
 @app.get("/style.css", include_in_schema=False)
 def style():
     return FileResponse(PAGE / "style.css")
+
+
+@app.get("/fonts/{name}", include_in_schema=False)
+def font(name: str):
+    if not re.fullmatch(r"gabarito-[a-z-]+\.woff2", name):
+        raise HTTPException(404)
+    return FileResponse(PAGE / "fonts" / name)
 
 
 @app.get("/health")  # Render buradan yoklar
