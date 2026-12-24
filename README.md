@@ -1,6 +1,6 @@
 # mp4
 
-Paste a YouTube, TikTok, Facebook or Instagram link on an iPhone and save the video to Photos.
+Paste a TikTok, Instagram or Facebook link on an iPhone and save the video to Photos. YouTube works only when the service runs on a home connection; it refuses Render's servers.
 
 - `index.html`: the page, hosted on GitHub Pages.
 - `server/server.py`: the download service (yt-dlp and ffmpeg). GitHub Pages cannot run code, so it runs on Render from `Dockerfile` and `render.yaml`.

@@ -74,7 +74,7 @@ form button{width:auto;padding:0 20px;background:var(--ink);color:#fff}
     <g fill="#8d7c69"><circle cx="30" cy="222" r="5"/><circle cx="410" cy="222" r="5"/></g>
   </svg>
 
-  <p id="status" role="status">YouTube, TikTok, Facebook veya Instagram'da videonun linkini kopyala, sonra düğmeye bas.</p>
+  <p id="status" role="status">TikTok, Instagram veya Facebook'ta videonun linkini kopyala, sonra düğmeye bas.</p>
 
   <section id="start">
     <button class="big" id="paste" type="button">Linki yapıştır</button>
@@ -214,7 +214,7 @@ form button{width:auto;padding:0 20px;background:var(--ink);color:#fff}
       wind(1);
       $('tape').classList.remove('busy');
       $('title').textContent = 'Video hazır';
-      say('Düğmeye bas, açılan menüden "Videoyu Kaydet"i seç.');
+      say((job.silent ? 'Bu video sessiz geldi. ' : '') + 'Düğmeye bas, açılan menüden "Videoyu Kaydet"i seç.');
       show('ready');
       $('save').focus({ preventScroll: true });
     } catch (error) {

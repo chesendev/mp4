@@ -74,6 +74,8 @@ def expand(url):
 
 def explain(error):
     text = str(error).lower()
+    if "not a bot" in text:
+        return "YouTube bu servise izin vermiyor. TikTok, Instagram ve Facebook videoları iner."
     if "private" in text or "login" in text or "log in" in text or "cookies" in text or "rate-limit" in text:
         return "Bu video gizli olabilir ya da site giriş istiyor. Başka bir video dene."
     if "no video" in text or "unsupported url" in text or "not a video" in text:
@@ -89,6 +91,10 @@ def run(args):
 
 def streams(source):
     return json.loads(run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(source)]).stdout)["streams"]
+
+
+def has_audio(source):
+    return any(s["codec_type"] == "audio" for s in streams(source))
 
 
 def needs_encoding(source):
@@ -114,10 +120,14 @@ def make_iphone_ready(source, target):
 
 def download(url, options, folder):
     with yt_dlp.YoutubeDL(options) as ydl:
-        ydl.extract_info(url)
+        info = ydl.extract_info(url)
     source = next((f for f in folder.iterdir() if f.stem == "source" and f.suffix != ".part"), None)
     if not source:
         raise UserError("Bu linkte video bulunamadı.")
+    if not has_audio(source):
+        # Tells a silent original apart from a format choice that lost the sound.
+        listed = [(f.get("format_id"), f.get("vcodec"), f.get("acodec")) for f in (info or {}).get("formats") or []]
+        print(f"no audio, formats: {listed}", flush=True)
     return source
 
 
@@ -176,6 +186,7 @@ def work(job_id, url):
         job["state"], job["progress"] = "converting", 0.96
         make_iphone_ready(source, folder / "video.mp4")
         source.unlink()
+        job["silent"] = not has_audio(folder / "video.mp4")
         job["size"] = (folder / "video.mp4").stat().st_size
         job["progress"], job["state"] = 1, "ready"
     except Exception as error:  # noqa: BLE001 - every failure must reach the page
@@ -249,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
             if sum(not j["done"] for j in jobs.values()) >= MAX_WAITING:
                 return self.reply(429, {"error": "Şu an çok iş var. Birazdan tekrar dene."})
             job_id = secrets.token_hex(8)
-            jobs[job_id] = {"state": "waiting", "progress": 0, "title": "", "size": 0, "error": "", "done": 0}
+            jobs[job_id] = {"state": "waiting", "progress": 0, "title": "", "size": 0, "silent": False, "error": "", "done": 0}
         pool.submit(work, job_id, url)
         self.reply(202, {"id": job_id})
 
