@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mp4
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: MP4_KEY
+        generateValue: true

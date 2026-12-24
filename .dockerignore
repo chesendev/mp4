@@ -1,0 +1,5 @@
+.venv
+.git
+**/__pycache__
+server/key.txt
+server/cookies.txt
