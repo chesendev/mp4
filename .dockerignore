@@ -1,5 +1,4 @@
 .venv
 .git
+node_modules
 **/__pycache__
-server/key.txt
-server/cookies.txt

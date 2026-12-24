@@ -1,0 +1,14 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+@theme {
+  --color-sun: #f6c445;
+  --color-ink: #1d1710;
+  --color-brick: #b92b16;
+  --color-paper: #fff8e4;
+  --font-sans: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+@layer base {
+  [hidden] { display: none !important }
+  button { cursor: pointer }
+  :focus-visible { outline: 4px solid var(--color-brick); outline-offset: 3px }
+}

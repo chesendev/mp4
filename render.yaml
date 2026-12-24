@@ -4,4 +4,7 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
-    healthCheckPath: /health
+    healthCheckPath: /uyan
+    envVars:
+      - key: RAPIDAPI_KEY
+        sync: false

@@ -1,1 +1,4 @@
+fastapi
+gallery-dl
+uvicorn
 yt-dlp[default,curl-cffi]

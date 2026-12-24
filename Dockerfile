@@ -7,9 +7,9 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY server/requirements.txt server/
 RUN pip install --no-cache-dir -r server/requirements.txt
-COPY index.html ./
-COPY server/server.py server/
+COPY index.html style.css ./
+COPY server/app.py server/
 RUN useradd --create-home app
 USER app
-ENV HOST=0.0.0.0 WORKERS=1 LIGHT=1 PYTHONUNBUFFERED=1
-CMD ["python", "server/server.py"]
+ENV LIGHT=1 PYTHONUNBUFFERED=1
+CMD ["sh", "-c", "exec uvicorn app:app --app-dir server --host 0.0.0.0 --port ${PORT:-8000}"]

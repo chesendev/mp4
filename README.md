@@ -1,32 +1,27 @@
 # mp4
 
-Paste a TikTok, Instagram or Facebook link on an iPhone and save the video to Photos. YouTube works only when the service runs on a home connection; it refuses Render's servers.
+Paste a YouTube, TikTok, Instagram or Facebook link on an iPhone and save the video or photos.
 
-- `index.html`: the page, hosted on GitHub Pages.
-- `server/server.py`: the download service (yt-dlp and ffmpeg). GitHub Pages cannot run code, so it runs on Render from `Dockerfile` and `render.yaml`.
+- `index.html`, `style.css`: the page, hosted on GitHub Pages.
+- `server/app.py`: the service (FastAPI, yt-dlp, gallery-dl, ffmpeg), hosted on Render from `Dockerfile` and `render.yaml`.
 
-## Service settings
+TikTok and Facebook are fetched by the service itself. YouTube and Instagram refuse data centre addresses, so with `RAPIDAPI_KEY` set they go through the "Auto download all in one" API on RapidAPI. Without the key everything runs through yt-dlp, which works on a home connection.
 
 | Variable | |
 |---|---|
-| `HOST`, `PORT` | listening address, `127.0.0.1:8765` by default |
-| `WORKERS` | downloads at the same time, 2 by default |
-| `LIGHT` | `1` on a weak server: takes Facebook's smaller file instead of re-encoding |
+| `RAPIDAPI_KEY` | secret; set it only in the Render dashboard |
+| `DAILY_CREDITS` | API credits the service may spend a day, 150 by default (YouTube 15, Instagram 2). Counted in memory, so a restart resets it |
+| `LIGHT` | `1` on a weak server: avoids re-encoding |
 
-## Use
+The service has no login. Files are deleted once sent, unused ones after 15 minutes.
 
-Open https://chesendev.github.io/mp4/ in Safari and choose Add to Home Screen. The service has no login, so anyone who finds it can use it.
-
-## Maintenance
-
-Sites change often. When downloads start failing, redeploy the service without the build cache to get the newest yt-dlp.
-
-## Run locally
-
-Needs Python 3.10 or later, ffmpeg and Node.js.
+## Develop
 
 ```
 python -m venv .venv
 .venv/Scripts/python -m pip install -r server/requirements.txt
-.venv/Scripts/python server/server.py
+.venv/Scripts/python -m uvicorn app:app --app-dir server --port 8000
+npx @tailwindcss/cli@4 -i style.src.css -o style.css --minify
 ```
+
+Rebuild `style.css` after changing classes in `index.html`. When downloads start failing, redeploy on Render without the build cache to get the newest yt-dlp.
