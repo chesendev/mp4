@@ -593,7 +593,8 @@ def style():
     return FileResponse(PAGE / "style.css")
 
 
-@app.get("/uyan")  # /health adını reklam engelleyiciler kesiyor
+@app.get("/health")  # Render buradan yoklar
+@app.get("/uyan")  # sayfa bunu kullanır; /health adını reklam engelleyiciler kesiyor
 def awake():
     return {"ok": True}
 

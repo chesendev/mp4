@@ -12,4 +12,4 @@ COPY server/app.py server/
 RUN useradd --create-home app
 USER app
 ENV LIGHT=1 PYTHONUNBUFFERED=1
-CMD ["sh", "-c", "exec uvicorn app:app --app-dir server --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "exec uvicorn app:app --app-dir server --no-access-log --host 0.0.0.0 --port ${PORT:-8000}"]
