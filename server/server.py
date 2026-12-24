@@ -1,8 +1,7 @@
 """Downloads one video per job with yt-dlp and hands it back as an MP4 that iPhone Photos accepts.
 
-Listens on 127.0.0.1 unless HOST says otherwise. Every job request needs the key, from MP4_KEY or key.txt.
+Listens on 127.0.0.1 unless HOST says otherwise. It has no login: anyone who finds the address can use it.
 """
-import hmac
 import json
 import os
 import re
@@ -22,7 +21,6 @@ import yt_dlp
 
 HERE = Path(__file__).resolve().parent
 PAGE = HERE.parent / "index.html"
-KEY_FILE = HERE / "key.txt"
 COOKIES = HERE / "cookies.txt"
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8765"))
@@ -44,20 +42,6 @@ pool = ThreadPoolExecutor(max_workers=int(os.environ.get("WORKERS", "2")))
 
 class UserError(Exception):
     """A failure whose message is shown on the page as is."""
-
-
-def load_key():
-    if "MP4_KEY" in os.environ:
-        key = os.environ["MP4_KEY"].strip()
-        if len(key) < 20:
-            raise SystemExit("MP4_KEY must be at least 20 characters")
-        return key
-    if not KEY_FILE.exists():
-        KEY_FILE.write_text(secrets.token_urlsafe(24), encoding="utf-8")
-    return KEY_FILE.read_text(encoding="utf-8").strip()
-
-
-KEY = load_key()
 
 
 def check_url(url):
@@ -223,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         if self.headers.get("Origin") == ORIGIN:
             self.send_header("Access-Control-Allow-Origin", ORIGIN)
-            self.send_header("Access-Control-Allow-Headers", "X-Key, Content-Type")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.send_header("Access-Control-Max-Age", "86400")
         self.send_header("Vary", "Origin")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -238,10 +222,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def allowed(self):
-        if hmac.compare_digest(self.headers.get("X-Key", "").encode(), KEY.encode()):
+        """Keeps other websites from starting jobs through a visitor's browser."""
+        if self.headers.get("Origin") in (ORIGIN, "http://" + self.headers.get("Host", "")):
             return True
         self.close_connection = True
-        self.reply(403, {"error": "Kurulum linki geçersiz. Yeni link iste."})
+        self.reply(403, {"error": "Bu sayfadan kullanılamaz."})
         return False
 
     def do_OPTIONS(self):
@@ -277,8 +262,6 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/health":
             return self.reply(200, {"ok": True})
         found = re.fullmatch(r"/jobs/([0-9a-f]{16})(/file)?", self.path)
-        if not self.allowed():
-            return
         job = jobs.get(found[1]) if found else None
         if not job:
             return self.reply(404, {"error": "Video bulunamadı. Linki tekrar yapıştır."})

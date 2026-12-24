@@ -9,18 +9,13 @@ Paste a YouTube, TikTok, Facebook or Instagram link on an iPhone and save the vi
 
 | Variable | |
 |---|---|
-| `MP4_KEY` | secret key, at least 20 characters; without it a random key is written to `server/key.txt` |
 | `HOST`, `PORT` | listening address, `127.0.0.1:8765` by default |
 | `WORKERS` | downloads at the same time, 2 by default |
 | `LIGHT` | `1` on a weak server: takes Facebook's smaller file instead of re-encoding |
 
-## Setup link
+## Use
 
-```
-https://chesendev.github.io/mp4/#s=<service address>&k=<key>
-```
-
-Open it once in Safari and choose Add to Home Screen. Do not post this link: whoever has it can use the service.
+Open https://chesendev.github.io/mp4/ in Safari and choose Add to Home Screen. The service has no login, so anyone who finds it can use it.
 
 ## Maintenance
 

@@ -97,12 +97,8 @@ form button{width:auto;padding:0 20px;background:var(--ink);color:#fff}
 <script>
 {
   const $ = id => document.getElementById(id);
-  // The setup link carries the service address and key after "#", which browsers never send to GitHub.
-  // It stays in the address on purpose: "Add to Home Screen" keeps it, while Safari's storage is not shared with that app.
-  const setup = new URLSearchParams(location.hash.slice(1).replace(/\+/g, '%2B')); // the key may contain a plus sign
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const service = local ? location.origin : (setup.get('s') || '').replace(/\/+$/, '');
-  const key = (setup.get('k') || '').trim();
+  const service = local ? location.origin : 'https://mp4-al7y.onrender.com';
   const intro = $('status').textContent;
   let run = 0, file = null, abort = null;
 
@@ -131,7 +127,7 @@ form button{width:auto;padding:0 20px;background:var(--ink);color:#fff}
   }
 
   async function call(path, options = {}) {
-    const res = await fetch(service + path, { ...options, signal: abort.signal, headers: { 'X-Key': key, ...options.headers } });
+    const res = await fetch(service + path, { ...options, signal: abort.signal });
     if (res.ok) return res;
     const data = await res.json().catch(() => ({}));
     throw Object.assign(new Error(data.error || 'Servis cevap vermedi. Biraz sonra tekrar dene.'), { shown: true });
@@ -257,12 +253,6 @@ form button{width:auto;padding:0 20px;background:var(--ink);color:#fff}
     say('Video indirilenlere kaydedildi.');
   };
   $('again').onclick = $('cancel').onclick = () => reset();
-
-  if (!service || !key) {
-    $('paste').disabled = true;
-    $('start').hidden = true;
-    say('Bu sayfa kurulum linkiyle açılmalı. Sana gönderilen linke bas.');
-  }
 }
 </script>
 </body>
