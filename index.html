@@ -148,7 +148,7 @@ form button{width:auto;padding:0 20px;background:var(--ink);color:#fff}
   async function wake(mine) {
     for (let tries = 1; ; tries++) {
       try {
-        const res = await fetch(service + '/health', { signal: abort.signal, cache: 'no-store' });
+        const res = await fetch(service + '/uyan', { signal: abort.signal, cache: 'no-store' });
         if (res.ok && (await res.json()).ok) return;
       } catch {}
       if (mine !== run) return;

@@ -270,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
             self.head(200, "text/html; charset=utf-8", len(body))
             self.wfile.write(body)
             return
-        if self.path == "/health":
+        if self.path in ("/uyan", "/health"):  # the page uses /uyan: ad blockers stop /health
             return self.reply(200, {"ok": True})
         found = re.fullmatch(r"/jobs/([0-9a-f]{16})(/file)?", self.path)
         job = jobs.get(found[1]) if found else None
